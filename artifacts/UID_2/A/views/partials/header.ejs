@@ -1,0 +1,37 @@
+<header class="app-header sticky-top">
+  <div class="container">
+    <div class="app-header-inner">
+      <a class="brand" href="/" aria-label="拾页，返回全部摘录">
+        <span class="brand-mark" aria-hidden="true">拾</span>
+        <span class="brand-copy">
+          <span class="brand-name">拾页</span>
+          <span class="brand-sub">READING NOTES</span>
+        </span>
+      </a>
+
+      <form class="header-search" action="/" method="get" role="search">
+        <div class="input-group">
+          <label class="visually-hidden" for="global-search">搜索摘录、来源或个人笔记</label>
+          <input
+            class="form-control"
+            id="global-search"
+            type="search"
+            name="q"
+            value="<%= userQuery %>"
+            placeholder="搜索摘录、来源或笔记…"
+            maxlength="200"
+            autocomplete="off"
+          >
+          <button class="btn search-btn" type="submit">搜索</button>
+        </div>
+      </form>
+
+      <nav class="header-nav" aria-label="主导航">
+        <a class="header-nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">摘录</a>
+        <a class="header-nav-link <%= currentPath === '/tags' ? 'active' : '' %>" href="/tags">标签</a>
+        <a class="header-nav-link <%= currentPath === '/trash' ? 'active' : '' %>" href="/trash">回收站</a>
+        <a class="btn btn-accent btn-sm nav-add" href="/excerpts/new">＋ 新建</a>
+      </nav>
+    </div>
+  </div>
+</header>

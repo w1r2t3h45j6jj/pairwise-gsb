@@ -1,0 +1,12 @@
+<% if (flashMessages && flashMessages.length) { %>
+  <div class="flash-stack" aria-live="polite">
+    <% flashMessages.forEach((message) => { %>
+      <% const alertClass = message.type === 'error' ? 'alert-danger' : 'alert-success'; %>
+      <div class="alert <%= alertClass %> alert-dismissible fade show app-alert" role="alert">
+        <span class="alert-dot" aria-hidden="true"></span>
+        <span><%= message.message %></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="关闭提示"></button>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

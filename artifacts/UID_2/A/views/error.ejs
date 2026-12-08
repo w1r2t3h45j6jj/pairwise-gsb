@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="container page-shell error-shell">
+  <div class="error-card">
+    <p class="eyebrow">ERROR · 出了一点问题</p>
+    <div class="error-code" aria-hidden="true"><%= statusCode %></div>
+    <h1><%= errorTitle %></h1>
+    <p class="error-message"><%= errorMessage %></p>
+    <div class="error-actions">
+      <a class="btn btn-accent" href="/">回到首页</a>
+      <button class="btn btn-outline-soft" type="button" onclick="history.back()">返回上一页</button>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

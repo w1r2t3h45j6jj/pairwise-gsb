@@ -1,0 +1,163 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="container page-shell form-shell">
+  <%- include('partials/flash') %>
+
+  <div class="form-page-heading">
+    <a class="back-link" href="<%= isEdit ? `/excerpts/${excerptId}` : '/' %>">
+      <span aria-hidden="true">←</span> <%= isEdit ? '返回摘录详情' : '返回全部摘录' %>
+    </a>
+    <p class="eyebrow"><%= isEdit ? 'EDIT EXCERPT' : 'NEW EXCERPT' %></p>
+    <h1><%= isEdit ? '编辑摘录' : '写一条新摘录' %></h1>
+    <p class="page-lead">
+      <%= isEdit ? '修改文字、补充笔记，或重新整理这条摘录的标签。' : '留住句子，也留住读到它时的自己。' %>
+    </p>
+  </div>
+
+  <div class="form-card">
+    <% const errorCount = Object.keys(errors).length; %>
+    <% if (errorCount) { %>
+      <div class="alert alert-danger app-alert form-error-summary" role="alert">
+        <span class="alert-dot" aria-hidden="true"></span>
+        <div>
+          <strong>有 <%= errorCount %> 处内容需要修改</strong>
+          <p class="mb-0 mt-1">请检查下方标红的字段后再保存。</p>
+        </div>
+      </div>
+    <% } %>
+
+    <form method="post" action="<%= action %>" novalidate>
+      <div class="form-field">
+        <label class="form-label" for="content">
+          摘录内容 <span class="required-mark" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          class="form-control form-control-reading <%= errors.content ? 'is-invalid' : '' %>"
+          id="content"
+          name="content"
+          rows="8"
+          maxlength="20000"
+          required
+          aria-invalid="<%= Boolean(errors.content) %>"
+          aria-describedby="content-help<%= errors.content ? ' content-error' : '' %>"
+          placeholder="在这里写下或粘贴让你停留的句子……"
+        ><%= values.content %></textarea>
+        <div class="form-text" id="content-help">支持换行，最多 20,000 个字符。</div>
+        <% if (errors.content) { %>
+          <div class="invalid-feedback" id="content-error"><%= errors.content %></div>
+        <% } %>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="sourceTitle">
+          来源标题 <span class="required-mark" aria-hidden="true">*</span>
+        </label>
+        <input
+          class="form-control <%= errors.sourceTitle ? 'is-invalid' : '' %>"
+          id="sourceTitle"
+          name="sourceTitle"
+          type="text"
+          value="<%= values.sourceTitle %>"
+          maxlength="200"
+          required
+          aria-invalid="<%= Boolean(errors.sourceTitle) %>"
+          aria-describedby="source-help<%= errors.sourceTitle ? ' source-error' : '' %>"
+          placeholder="书名或文章名，例如：《可能性的艺术》"
+        >
+        <div class="form-text" id="source-help">相同来源标题的摘录会自动聚合展示。</div>
+        <% if (errors.sourceTitle) { %>
+          <div class="invalid-feedback" id="source-error"><%= errors.sourceTitle %></div>
+        <% } %>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="form-field">
+            <label class="form-label" for="author">作者 <span class="optional-mark">选填</span></label>
+            <input
+              class="form-control <%= errors.author ? 'is-invalid' : '' %>"
+              id="author"
+              name="author"
+              type="text"
+              value="<%= values.author %>"
+              maxlength="100"
+              aria-invalid="<%= Boolean(errors.author) %>"
+              <% if (errors.author) { %>aria-describedby="author-error"<% } %>
+              placeholder="例如：刘瑜"
+            >
+            <% if (errors.author) { %>
+              <div class="invalid-feedback" id="author-error"><%= errors.author %></div>
+            <% } %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-field">
+            <label class="form-label" for="location">页码 / 位置 <span class="optional-mark">选填</span></label>
+            <input
+              class="form-control <%= errors.location ? 'is-invalid' : '' %>"
+              id="location"
+              name="location"
+              type="text"
+              value="<%= values.location %>"
+              maxlength="100"
+              aria-invalid="<%= Boolean(errors.location) %>"
+              <% if (errors.location) { %>aria-describedby="location-error"<% } %>
+              placeholder="例如：P.128、第 3 节、Kindle 位置 1024"
+            >
+            <% if (errors.location) { %>
+              <div class="invalid-feedback" id="location-error"><%= errors.location %></div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="tags">标签 <span class="optional-mark">选填</span></label>
+        <input
+          class="form-control <%= errors.tags ? 'is-invalid' : '' %>"
+          id="tags"
+          name="tags"
+          type="text"
+          value="<%= values.tags %>"
+          maxlength="2000"
+          aria-invalid="<%= Boolean(errors.tags) %>"
+          aria-describedby="tags-help<%= errors.tags ? ' tags-error' : '' %>"
+          placeholder="例如：心理学, 写作, 待重读"
+          autocomplete="off"
+        >
+        <div class="form-text" id="tags-help">多个标签请用逗号分隔；标签不区分大小写，重复的标签会自动复用。</div>
+        <% if (errors.tags) { %>
+          <div class="invalid-feedback" id="tags-error"><%= errors.tags %></div>
+        <% } %>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="note">个人笔记 <span class="optional-mark">选填</span></label>
+        <textarea
+          class="form-control"
+          id="note"
+          name="note"
+          rows="4"
+          maxlength="10000"
+          aria-invalid="<%= Boolean(errors.note) %>"
+          aria-describedby="note-help<%= errors.note ? ' note-error' : '' %>"
+          placeholder="这段话让你想到了什么？"
+        ><%= values.note %></textarea>
+        <div class="form-text" id="note-help">导出时，个人笔记会以引用块形式附在摘录下方。</div>
+        <% if (errors.note) { %>
+          <div class="invalid-feedback" id="note-error"><%= errors.note %></div>
+        <% } %>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-outline-soft" href="<%= isEdit ? `/excerpts/${excerptId}` : '/' %>">取消</a>
+        <button class="btn btn-accent" type="submit">
+          <%= isEdit ? '保存修改' : '保存摘录' %>
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

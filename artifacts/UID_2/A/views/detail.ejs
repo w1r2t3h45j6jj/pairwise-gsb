@@ -1,0 +1,92 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="container page-shell detail-shell">
+  <%- include('partials/flash') %>
+
+  <div class="detail-topbar">
+    <a class="back-link" href="/"><span aria-hidden="true">←</span> 回到全部摘录</a>
+    <div class="detail-actions">
+      <a class="btn btn-sm btn-outline-soft" href="/excerpts/<%= excerpt.id %>/edit">编辑</a>
+      <a class="btn btn-sm btn-outline-soft" href="/excerpts/<%= excerpt.id %>/export.txt">导出纯文本</a>
+      <form
+        method="post"
+        action="/excerpts/<%= excerpt.id %>/delete"
+        class="d-inline"
+        onsubmit="return confirm('确定要将这条摘录移入回收站吗？');"
+      >
+        <input type="hidden" name="returnTo" value="/">
+        <button class="btn btn-sm btn-ghost danger-text" type="submit">删除</button>
+      </form>
+    </div>
+  </div>
+
+  <article class="reading-card">
+    <header class="detail-header">
+      <p class="eyebrow">EXCERPT · 摘录</p>
+      <h1><%= excerpt.sourceTitle %></h1>
+      <div class="detail-meta">
+        <% if (excerpt.author) { %>
+          <span><span class="meta-label">作者</span><%= excerpt.author %></span>
+        <% } %>
+        <% if (excerpt.location) { %>
+          <span><span class="meta-label">位置</span><%= excerpt.location %></span>
+        <% } %>
+        <span>
+          <span class="meta-label">记录于</span>
+          <time datetime="<%= excerpt.createdAt %>"><%= formatDateTime(excerpt.createdAt) %></time>
+        </span>
+        <% if (excerpt.updatedAt && excerpt.updatedAt !== excerpt.createdAt) { %>
+          <span><span class="meta-label">编辑于</span><%= formatDateTime(excerpt.updatedAt) %></span>
+        <% } %>
+      </div>
+    </header>
+
+    <div class="detail-divider" aria-hidden="true"><span></span></div>
+
+    <div class="detail-content">
+      <span class="quote-mark" aria-hidden="true">“</span>
+      <div class="excerpt-full-content"><%= excerpt.content %></div>
+    </div>
+
+    <% if (excerpt.note) { %>
+      <aside class="note-panel" aria-labelledby="note-title">
+        <div class="note-heading" id="note-title">
+          <span class="note-pencil" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m14.5 5.5 4 4L8 20H4v-4L14.5 5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="m12.5 7.5 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          我的笔记
+        </div>
+        <div class="note-content"><%= excerpt.note %></div>
+      </aside>
+    <% } %>
+
+    <footer class="detail-footer">
+      <% if (excerpt.tags.length) { %>
+        <div class="detail-tags">
+          <span class="detail-tags-label">标签</span>
+          <div class="tag-list">
+            <% excerpt.tags.forEach((tag) => { %>
+              <a class="badge rounded-pill tag-badge" href="<%= makeUrl('/', { tag: tag.name }) %>">#<%= tag.name %></a>
+            <% }) %>
+          </div>
+        </div>
+      <% } else { %>
+        <span class="detail-no-tags">这条摘录还没有标签</span>
+      <% } %>
+      <a class="source-more-link" href="<%= makeUrl('/', { source: excerpt.sourceTitle }) %>">
+        查看同一来源 <span aria-hidden="true">→</span>
+      </a>
+    </footer>
+  </article>
+
+  <div class="detail-bottom-nav">
+    <a class="back-link" href="/"><span aria-hidden="true">←</span> 返回摘录列表</a>
+    <a class="back-link" href="/excerpts/new">继续记录 <span aria-hidden="true">→</span></a>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

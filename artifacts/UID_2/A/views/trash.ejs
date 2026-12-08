@@ -1,0 +1,78 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="container page-shell">
+  <%- include('partials/flash') %>
+
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">ARCHIVE · 回收站</p>
+      <h1>回收站</h1>
+      <p class="page-lead">误删除的摘录可以在这里恢复。超过 30 天保留期的内容会被自动清理。</p>
+    </div>
+    <a class="btn btn-outline-soft page-primary-action" href="/">← 返回摘录</a>
+  </div>
+
+  <div class="retention-note">
+    <span class="retention-icon" aria-hidden="true">⌛</span>
+    <span>软删除的摘录会保留 30 天，恢复后标签与笔记会一并回来。</span>
+  </div>
+
+  <% if (!excerpts.length) { %>
+    <div class="empty-state">
+      <span class="empty-mark" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 11v5m4-5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <h2>回收站是空的</h2>
+      <p>被删除的摘录会暂时安放在这里。</p>
+      <div class="empty-actions">
+        <a class="btn btn-outline-soft" href="/">回到摘录列表</a>
+      </div>
+    </div>
+  <% } else { %>
+    <section aria-labelledby="trash-list-title">
+      <div class="list-header trash-list-header">
+        <div>
+          <p class="eyebrow">DELETED EXCERPTS</p>
+          <h2 id="trash-list-title">待清理摘录 <span class="count-pill"><%= excerpts.length %></span></h2>
+        </div>
+      </div>
+
+      <div class="trash-list">
+        <% excerpts.forEach((excerpt) => { %>
+          <article class="trash-card">
+            <div class="trash-card-main">
+              <div class="trash-source-line">
+                <span class="trash-source"><%= excerpt.sourceTitle %></span>
+                <% if (excerpt.author) { %><span class="meta-item">· <%= excerpt.author %></span><% } %>
+              </div>
+              <p class="trash-preview"><%= truncateText(excerpt.content, 120) %></p>
+              <% if (excerpt.tags.length) { %>
+                <div class="tag-list">
+                  <% excerpt.tags.forEach((tag) => { %>
+                    <span class="badge rounded-pill tag-badge tag-badge-muted">#<%= tag.name %></span>
+                  <% }) %>
+                </div>
+              <% } %>
+            </div>
+            <div class="trash-card-side">
+              <% const remainingText = excerpt.daysLeft === 0 ? '即将清理' : `剩余 ${excerpt.daysLeft} 天`; %>
+              <span class="expiry-pill <%= excerpt.daysLeft <= 3 ? 'expiry-soon' : '' %>"><%= remainingText %></span>
+              <time class="trash-deleted-at" datetime="<%= excerpt.deletedAt %>">
+                删除于 <%= formatDateTime(excerpt.deletedAt) %>
+              </time>
+              <form method="post" action="/trash/<%= excerpt.id %>/restore">
+                <button class="btn btn-sm btn-accent" type="submit">恢复摘录</button>
+              </form>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>

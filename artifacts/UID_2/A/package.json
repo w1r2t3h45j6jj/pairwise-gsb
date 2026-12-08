@@ -1,0 +1,21 @@
+{
+  "name": "reading-excerpts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "个人阅读摘录管理工具：记录、整理、检索与导出读书摘录。",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "bootstrap": "^5.3.3",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1"
+  }
+}

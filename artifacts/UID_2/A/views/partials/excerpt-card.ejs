@@ -1,0 +1,69 @@
+<%
+  const showSourceLink = typeof showSource === 'undefined' ? true : showSource;
+  const returnTo = typeof currentUrl !== 'undefined' ? currentUrl : '/';
+  const hasMeta = showSourceLink || excerpt.author || excerpt.location;
+%>
+<article class="excerpt-card">
+  <div class="card-body">
+    <% if (hasMeta) { %>
+      <div class="excerpt-source-line">
+        <% if (showSourceLink) { %>
+          <a
+            class="source-link"
+            href="<%= makeUrl('/', { source: excerpt.sourceTitle, q: listQuery.q, tag: listQuery.tag }) %>"
+            title="查看《<%= excerpt.sourceTitle %>》的全部摘录"
+          ><%= excerpt.sourceTitle %></a>
+        <% } %>
+        <% if (excerpt.author) { %>
+          <span class="meta-separator" aria-hidden="true">·</span>
+          <span class="meta-item"><%= excerpt.author %></span>
+        <% } %>
+        <% if (excerpt.location) { %>
+          <span class="meta-separator" aria-hidden="true">·</span>
+          <span class="meta-item location-item"><%= excerpt.location %></span>
+        <% } %>
+      </div>
+    <% } %>
+
+    <a class="excerpt-summary-link" href="/excerpts/<%= excerpt.id %>">
+      <p class="excerpt-preview"><%= truncateText(excerpt.content, 100) %></p>
+    </a>
+
+    <% if (excerpt.note) { %>
+      <p class="note-preview">
+        <span class="note-label">笔记</span>
+        <%= truncateText(excerpt.note, 80) %>
+      </p>
+    <% } %>
+
+    <% if (excerpt.tags.length) { %>
+      <div class="tag-list">
+        <% excerpt.tags.forEach((tag) => { %>
+          <a
+            class="badge rounded-pill tag-badge"
+            href="<%= makeUrl('/', { tag: tag.name, q: listQuery.q }) %>"
+          >#<%= tag.name %></a>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <div class="excerpt-footer">
+      <time class="excerpt-time" datetime="<%= excerpt.createdAt %>">
+        <%= formatDateTime(excerpt.createdAt) %>
+      </time>
+      <div class="excerpt-actions">
+        <a class="btn btn-sm btn-ghost" href="/excerpts/<%= excerpt.id %>">查看</a>
+        <a class="btn btn-sm btn-ghost" href="/excerpts/<%= excerpt.id %>/edit">编辑</a>
+        <form
+          method="post"
+          action="/excerpts/<%= excerpt.id %>/delete"
+          class="d-inline"
+          onsubmit="return confirm('确定要将这条摘录移入回收站吗？');"
+        >
+          <input type="hidden" name="returnTo" value="<%= returnTo %>">
+          <button class="btn btn-sm btn-ghost danger-text" type="submit">删除</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</article>

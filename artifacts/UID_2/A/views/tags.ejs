@@ -1,0 +1,87 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="container page-shell">
+  <%- include('partials/flash') %>
+
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">TAXONOMY · 标签</p>
+      <h1>标签管理</h1>
+      <p class="page-lead">整理阅读的线索。重命名会同步更新全部摘录，合并则会把关联关系完整转移。</p>
+    </div>
+    <a class="btn btn-outline-soft page-primary-action" href="/">← 返回摘录</a>
+  </div>
+
+  <% if (!tags.length) { %>
+    <div class="empty-state">
+      <span class="empty-mark" aria-hidden="true">#</span>
+      <h2>还没有使用过标签</h2>
+      <p>在新建或编辑摘录时添加标签，它们就会出现在这里。</p>
+      <div class="empty-actions">
+        <a class="btn btn-accent" href="/excerpts/new">新建带标签的摘录</a>
+      </div>
+    </div>
+  <% } else { %>
+    <section class="tag-manager" aria-labelledby="tag-list-title">
+      <div class="tag-manager-header">
+        <div>
+          <h2 id="tag-list-title">全部标签 <span class="count-pill"><%= tags.length %></span></h2>
+          <p class="tag-manager-caption">按使用频率从高到低排列，仅统计未删除的摘录。</p>
+        </div>
+        <span class="tag-manager-hint">标签名不区分大小写</span>
+      </div>
+
+      <div class="tag-manage-list">
+        <% tags.forEach((tag, index) => { %>
+          <div class="tag-manage-row">
+            <div class="tag-manage-info">
+              <span class="tag-rank" aria-hidden="true"><%= String(index + 1).padStart(2, '0') %></span>
+              <div class="tag-manage-identity">
+                <a class="badge rounded-pill tag-badge tag-badge-lg" href="<%= makeUrl('/', { tag: tag.name }) %>">#<%= tag.name %></a>
+                <span class="tag-usage"><%= tag.excerptCount %> 条摘录</span>
+              </div>
+            </div>
+
+            <div class="tag-manage-actions">
+              <form class="rename-form" method="post" action="/tags/<%= tag.id %>/rename">
+                <label class="visually-hidden" for="rename-<%= tag.id %>">重命名标签 #<%= tag.name %></label>
+                <input
+                  class="form-control form-control-sm"
+                  id="rename-<%= tag.id %>"
+                  name="name"
+                  type="text"
+                  value="<%= tag.name %>"
+                  maxlength="30"
+                  required
+                  autocomplete="off"
+                >
+                <button class="btn btn-sm btn-outline-soft" type="submit">重命名</button>
+              </form>
+
+              <% if (tags.length > 1) { %>
+                <form
+                  class="merge-form"
+                  method="post"
+                  action="/tags/<%= tag.id %>/merge"
+                  onsubmit="return confirm('合并后原标签将被删除，确定继续吗？');"
+                >
+                  <label class="visually-hidden" for="merge-<%= tag.id %>">选择 #<%= tag.name %> 要合并到的标签</label>
+                  <select class="form-select form-select-sm" id="merge-<%= tag.id %>" name="targetTagId" required>
+                    <option value="" selected disabled>合并到…</option>
+                    <% tags.filter((other) => other.id !== tag.id).forEach((other) => { %>
+                      <option value="<%= other.id %>">#<%= other.name %></option>
+                    <% }) %>
+                  </select>
+                  <button class="btn btn-sm btn-outline-danger" type="submit">合并</button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>
