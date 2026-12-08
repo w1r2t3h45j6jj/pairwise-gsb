@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="拾页：记录、整理与回顾你的阅读摘录。">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#214d3e">
+  <title><%= title %> · 拾页</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <%
+    const currentTag = typeof selectedTag !== 'undefined' && selectedTag ? selectedTag : null;
+    const searchAction = active === 'sources' ? '/sources' : '/';
+    const clearSearchHref = `${searchAction}${currentTag ? `?tag=${currentTag.id}` : ''}`;
+  %>
+
+  <header class="site-header">
+    <div class="container header-main">
+      <a class="brand" href="/" aria-label="拾页首页">
+        <span class="brand-mark" aria-hidden="true">拾</span>
+        <span class="brand-copy">
+          <strong>拾页</strong>
+          <small>READING EXCERPTS</small>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link<%= active === 'home' ? ' active' : '' %>" href="/">摘录</a>
+        <a class="nav-link<%= active === 'sources' ? ' active' : '' %>" href="/sources">按来源</a>
+        <a class="nav-link<%= active === 'tags' ? ' active' : '' %>" href="/tags">标签</a>
+        <a class="nav-link<%= active === 'trash' ? ' active' : '' %>" href="/trash">回收站</a>
+        <a class="nav-link nav-export" href="/export/markdown" title="将全部摘录导出为 Markdown">
+          <span aria-hidden="true">↓</span> 导出
+        </a>
+      </nav>
+    </div>
+
+    <div class="container search-row">
+      <form class="search-form" action="<%= searchAction %>" method="get" role="search">
+        <label class="visually-hidden" for="global-search">搜索摘录</label>
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+        </span>
+        <input
+          id="global-search"
+          class="search-input"
+          type="search"
+          name="q"
+          value="<%= searchQuery %>"
+          maxlength="200"
+          placeholder="搜索摘录、来源或笔记…"
+          autocomplete="off"
+        >
+        <% if (currentTag) { %>
+          <input type="hidden" name="tag" value="<%= currentTag.id %>">
+        <% } %>
+        <button class="btn search-button" type="submit">搜索</button>
+        <% if (searchQuery) { %>
+          <a class="search-clear" href="<%= clearSearchHref %>" aria-label="清除搜索" title="清除搜索">×</a>
+        <% } %>
+      </form>
+
+      <a class="btn btn-accent add-button" href="/excerpts/new">
+        <span aria-hidden="true">＋</span> 添加摘录
+      </a>
+    </div>
+  </header>
+
+  <main id="main-content" class="container page-main">
+    <% if (flash) { %>
+      <% const tone = flash.type === 'success' ? 'success' : (flash.type === 'error' ? 'danger' : 'info'); %>
+      <div
+        class="alert alert-<%= tone %> app-alert alert-dismissible fade show"
+        role="<%= tone === 'danger' ? 'alert' : 'status' %>"
+      >
+        <span class="alert-dot" aria-hidden="true"></span>
+        <span><%= flash.message %></span>
+        <button type="button" class="btn-close" data-dismiss-flash aria-label="关闭提示"></button>
+      </div>
+    <% } %>

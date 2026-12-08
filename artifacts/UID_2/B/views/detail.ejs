@@ -1,0 +1,72 @@
+<%- include('partials/header', { title: title }) %>
+
+<div class="detail-toolbar">
+  <a class="back-link" href="/">
+    <span aria-hidden="true">←</span> 返回摘录列表
+  </a>
+  <div class="detail-actions">
+    <a class="btn btn-sm btn-outline-ink" href="/excerpts/<%= excerpt.id %>/edit">编辑</a>
+    <a class="btn btn-sm btn-outline-ink" href="/excerpts/<%= excerpt.id %>/export">导出纯文本</a>
+    <form
+      action="/excerpts/<%= excerpt.id %>/delete"
+      method="post"
+      class="inline-form"
+      data-confirm="确定将这条摘录移入回收站吗？"
+    >
+      <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+    </form>
+  </div>
+</div>
+
+<article class="reading-sheet">
+  <header class="reading-header">
+    <p class="eyebrow">EXCERPT · NO.<%= String(excerpt.id).padStart(3, '0') %></p>
+    <h1><%= excerpt.sourceTitle %></h1>
+
+    <div class="reading-meta">
+      <% if (excerpt.author) { %>
+        <span>作者 <strong><%= excerpt.author %></strong></span>
+      <% } %>
+      <% if (excerpt.location) { %>
+        <span>位置 <strong><%= excerpt.location %></strong></span>
+      <% } %>
+      <span>添加于 <time datetime="<%= excerpt.createdAt %>"><%= formatDateTime(excerpt.createdAt) %></time></span>
+    </div>
+
+    <% if (excerpt.tags.length > 0) { %>
+      <div class="tag-list reading-tags" aria-label="标签">
+        <% excerpt.tags.forEach(function (tag) { %>
+          <a class="badge tag-badge" href="/?tag=<%= tag.id %>">#<%= tag.name %></a>
+        <% }); %>
+      </div>
+    <% } %>
+  </header>
+
+  <div class="reading-rule" aria-hidden="true">
+    <span>“</span>
+  </div>
+
+  <div class="reading-content"><%= excerpt.content %></div>
+
+  <% if (excerpt.note) { %>
+    <aside class="personal-note" aria-labelledby="note-title">
+      <div class="personal-note-heading">
+        <span class="note-mark" aria-hidden="true">✎</span>
+        <h2 id="note-title">个人笔记</h2>
+      </div>
+      <p><%= excerpt.note %></p>
+    </aside>
+  <% } %>
+
+  <footer class="reading-footer">
+    <div class="reading-dates">
+      <span>添加：<%= formatDateTime(excerpt.createdAt) %></span>
+      <% if (excerpt.updatedAt !== excerpt.createdAt) { %>
+        <span>最后编辑：<%= formatDateTime(excerpt.updatedAt) %></span>
+      <% } %>
+    </div>
+    <a class="text-link" href="/excerpts/<%= excerpt.id %>/edit">继续编辑 <span aria-hidden="true">→</span></a>
+  </footer>
+</article>
+
+<%- include('partials/footer') %>

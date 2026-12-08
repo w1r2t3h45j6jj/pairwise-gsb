@@ -1,0 +1,75 @@
+<%- include('partials/header', { title: title }) %>
+
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">RECYCLE BIN</p>
+    <h1>回收站</h1>
+    <p class="page-lead">删除的摘录会在这里保留 <%= retentionDays %> 天。过期后将自动永久清除。</p>
+  </div>
+  <a class="btn btn-outline-ink" href="/">返回摘录列表</a>
+</div>
+
+<div class="trash-notice">
+  <span class="trash-notice-icon" aria-hidden="true">↺</span>
+  <p>回收站中有 <strong><%= excerpts.length %></strong> 条摘录。你可以在到期前恢复它们。</p>
+</div>
+
+<% if (excerpts.length === 0) { %>
+  <div class="empty-state">
+    <div class="empty-mark" aria-hidden="true">↺</div>
+    <h2>回收站是空的</h2>
+    <p>被删除的摘录会暂时出现在这里，给你一次反悔的机会。</p>
+    <a class="btn btn-accent" href="/">回到摘录列表</a>
+  </div>
+<% } else { %>
+  <div class="excerpt-list trash-list">
+    <% excerpts.forEach(function (excerpt) { %>
+      <article class="card excerpt-card trash-card">
+        <div class="card-body">
+          <div class="excerpt-heading">
+            <div class="excerpt-heading-main">
+              <h2 class="excerpt-source"><%= excerpt.sourceTitle %></h2>
+              <div class="excerpt-meta">
+                <% if (excerpt.author) { %>
+                  <span><%= excerpt.author %></span>
+                  <span class="meta-dot" aria-hidden="true">·</span>
+                <% } %>
+                <span>删除于 <time datetime="<%= excerpt.deletedAt %>"><%= formatDateTime(excerpt.deletedAt) %></time></span>
+              </div>
+            </div>
+            <span class="retention-chip"><%= excerpt.remainingDays %> 天后清除</span>
+          </div>
+
+          <p class="excerpt-summary"><%= truncateText(excerpt.content, 100) %></p>
+
+          <div class="excerpt-footer trash-footer">
+            <div class="tag-list" role="group" aria-label="标签">
+              <% if (excerpt.tags.length === 0) { %>
+                <span class="tag-empty">无标签</span>
+              <% } else { %>
+                <% excerpt.tags.forEach(function (tag) { %>
+                  <span class="badge tag-badge tag-badge-muted">#<%= tag.name %></span>
+                <% }); %>
+              <% } %>
+            </div>
+            <div class="trash-actions">
+              <form action="/excerpts/<%= excerpt.id %>/restore" method="post" class="inline-form">
+                <button class="btn btn-sm btn-accent" type="submit">恢复</button>
+              </form>
+              <form
+                action="/excerpts/<%= excerpt.id %>/purge"
+                method="post"
+                class="inline-form"
+                data-confirm="确定永久删除这条摘录吗？删除后无法恢复。"
+              >
+                <button class="btn btn-sm btn-outline-danger" type="submit">永久删除</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

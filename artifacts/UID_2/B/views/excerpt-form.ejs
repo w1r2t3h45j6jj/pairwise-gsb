@@ -1,0 +1,154 @@
+<%- include('partials/header', { title: title }) %>
+
+<%
+  const isEdit = mode === 'edit';
+  const formAction = isEdit ? `/excerpts/${excerptId}` : '/excerpts';
+  const cancelUrl = isEdit ? `/excerpts/${excerptId}` : '/';
+%>
+
+<div class="form-page">
+  <a class="back-link" href="<%= cancelUrl %>"><span aria-hidden="true">←</span> <%= isEdit ? '返回这条摘录' : '返回摘录列表' %></a>
+
+  <div class="page-heading form-heading">
+    <div>
+      <p class="eyebrow"><%= isEdit ? 'EDIT EXCERPT' : 'NEW EXCERPT' %></p>
+      <h1><%= isEdit ? '编辑摘录' : '记录一条摘录' %></h1>
+      <p class="page-lead">
+        <%= isEdit ? '修改内容、来源或笔记，保存后会同步更新。' : '不必完整，先留下此刻真正触动你的那一句。' %>
+      </p>
+    </div>
+  </div>
+
+  <% if (errors.length > 0) { %>
+    <div class="alert alert-danger app-alert form-errors" role="alert">
+      <strong>请检查以下内容：</strong>
+      <ul>
+        <% errors.forEach(function (error) { %>
+          <li><%= error %></li>
+        <% }); %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form class="excerpt-form" action="<%= formAction %>" method="post">
+    <div class="card form-card">
+      <div class="card-body">
+        <div class="form-section">
+          <div class="field-heading">
+            <label class="form-label" for="content">摘录内容 <span class="required-mark">*</span></label>
+            <span class="char-count" data-count-for="content"></span>
+          </div>
+          <textarea
+            class="form-control excerpt-textarea"
+            id="content"
+            name="content"
+            rows="9"
+            maxlength="20000"
+            required
+            autofocus
+            aria-describedby="content-help"
+          ><%= formData.content %></textarea>
+          <div id="content-help" class="form-text">支持换行，最多 20,000 个字符。</div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="sourceTitle">来源标题 <span class="required-mark">*</span></label>
+            <input
+              class="form-control"
+              id="sourceTitle"
+              name="sourceTitle"
+              type="text"
+              value="<%= formData.sourceTitle %>"
+              maxlength="200"
+              required
+              placeholder="书名或文章名"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="author">作者 <span class="optional-mark">选填</span></label>
+            <input
+              class="form-control"
+              id="author"
+              name="author"
+              type="text"
+              value="<%= formData.author %>"
+              maxlength="100"
+              placeholder="作者姓名"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="location">页码 / 位置 <span class="optional-mark">选填</span></label>
+            <input
+              class="form-control"
+              id="location"
+              name="location"
+              type="text"
+              value="<%= formData.location %>"
+              maxlength="100"
+              placeholder="如 P.128 或 第 3 节"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="tags">标签 <span class="optional-mark">选填</span></label>
+            <input
+              class="form-control"
+              id="tags"
+              name="tags"
+              type="text"
+              value="<%= formData.tags %>"
+              maxlength="2000"
+              placeholder="如 心理学, 写作, 认知科学"
+              autocomplete="off"
+              aria-describedby="tags-help"
+            >
+            <div id="tags-help" class="form-text">多个标签请用逗号分隔，最多 20 个。</div>
+          </div>
+        </div>
+
+        <% if (suggestions.length > 0) { %>
+          <div class="tag-suggestions">
+            <span class="suggestions-label">常用标签</span>
+            <div class="suggestion-list">
+              <% suggestions.forEach(function (tag) { %>
+                <button
+                  class="tag-suggestion"
+                  type="button"
+                  data-tag-append="tags"
+                  data-tag-value="<%= tag.name %>"
+                >#<%= tag.name %></button>
+              <% }); %>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="form-section note-field">
+          <div class="field-heading">
+            <label class="form-label" for="note">个人笔记 <span class="optional-mark">选填</span></label>
+            <span class="char-count" data-count-for="note"></span>
+          </div>
+          <textarea
+            class="form-control note-textarea"
+            id="note"
+            name="note"
+            rows="4"
+            maxlength="20000"
+            placeholder="这段文字让你想到了什么？"
+            aria-describedby="note-help"
+          ><%= formData.note %></textarea>
+          <div id="note-help" class="form-text">笔记会以引用块形式出现在 Markdown 导出中。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-accent btn-lg" type="submit"><%= isEdit ? '保存修改' : '保存摘录' %></button>
+      <a class="btn btn-link-quiet" href="<%= cancelUrl %>">取消</a>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,58 @@
+<article class="card excerpt-card">
+  <div class="card-body">
+    <div class="excerpt-heading">
+      <div class="excerpt-heading-main">
+        <h3 class="excerpt-source">
+          <a href="/excerpts/<%= excerpt.id %>"><%= excerpt.sourceTitle %></a>
+        </h3>
+        <div class="excerpt-meta">
+          <% if (excerpt.author) { %>
+            <span><%= excerpt.author %></span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+          <% } %>
+          <% if (excerpt.location) { %>
+            <span class="location-label"><%= excerpt.location %></span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+          <% } %>
+          <time datetime="<%= excerpt.createdAt %>"><%= formatDateTime(excerpt.createdAt) %></time>
+        </div>
+      </div>
+
+      <div class="excerpt-actions">
+        <a href="/excerpts/<%= excerpt.id %>">查看</a>
+        <a href="/excerpts/<%= excerpt.id %>/edit">编辑</a>
+        <a href="/excerpts/<%= excerpt.id %>/export" title="导出为纯文本">导出</a>
+        <form
+          action="/excerpts/<%= excerpt.id %>/delete"
+          method="post"
+          class="inline-form"
+          data-confirm="确定将这条摘录移入回收站吗？"
+        >
+          <button type="submit" class="link-button danger">删除</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="excerpt-summary"><%= truncateText(excerpt.content, 100) %></p>
+
+    <% if (excerpt.note) { %>
+      <div class="note-preview">
+        <span class="note-label">笔记</span>
+        <p><%= truncateText(excerpt.note, 72) %></p>
+      </div>
+    <% } %>
+
+    <div class="excerpt-footer">
+      <div class="tag-list" role="group" aria-label="标签">
+        <% if (excerpt.tags.length === 0) { %>
+          <span class="tag-empty">无标签</span>
+        <% } else { %>
+          <% excerpt.tags.forEach(function (tag) { %>
+            <a class="badge tag-badge" href="/?tag=<%= tag.id %>" title="筛选标签「<%= tag.name %>」">#<%= tag.name %></a>
+          <% }); %>
+        <% } %>
+      </div>
+      <a class="read-more" href="/excerpts/<%= excerpt.id %>">阅读全文 <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</article>

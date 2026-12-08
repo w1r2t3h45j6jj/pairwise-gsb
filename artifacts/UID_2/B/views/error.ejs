@@ -1,0 +1,14 @@
+<%- include('partials/header', { title: title }) %>
+
+<section class="error-page">
+  <p class="error-code" aria-hidden="true"><%= status %></p>
+  <p class="eyebrow"><%= status === 404 ? 'PAGE NOT FOUND' : 'SOMETHING WENT WRONG' %></p>
+  <h1><%= status === 404 ? '这一页，翻不到了。' : '这次操作没有完成。' %></h1>
+  <p class="error-message"><%= message %></p>
+  <div class="error-actions">
+    <a class="btn btn-accent" href="/">回到摘录列表</a>
+    <button class="btn btn-outline-ink" type="button" data-go-back>返回上一页</button>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

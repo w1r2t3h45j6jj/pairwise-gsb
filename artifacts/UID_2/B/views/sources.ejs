@@ -1,0 +1,86 @@
+<%- include('partials/header', { title: title }) %>
+
+<%
+  const filterParams = [];
+  if (q) filterParams.push(`q=${encodeURIComponent(q)}`);
+  if (selectedTag) filterParams.push(`tag=${selectedTag.id}`);
+  const filterSuffix = filterParams.length ? `?${filterParams.join('&')}` : '';
+  const hasFilters = Boolean(q || selectedTag);
+%>
+
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">BY SOURCE</p>
+    <h1>按来源查看</h1>
+    <p class="page-lead">把同一本书、同一篇文章里的摘录放在一起，重新看见它们的脉络。</p>
+  </div>
+  <div class="view-switch" role="group" aria-label="切换查看方式">
+    <a href="/<%= filterSuffix %>">列表</a>
+    <a class="active" href="/sources<%= filterSuffix %>" aria-current="page">按来源</a>
+  </div>
+</div>
+
+<% if (hasFilters) { %>
+  <div class="filter-banner">
+    <span class="filter-label">正在筛选</span>
+    <% if (q) { %>
+      <span class="filter-chip">关键词：<strong><%= q %></strong></span>
+    <% } %>
+    <% if (selectedTag) { %>
+      <span class="filter-chip">标签：<strong>#<%= selectedTag.name %></strong></span>
+    <% } %>
+    <span class="filter-count"><%= totalCount %> 条摘录 · <%= groups.length %> 个来源</span>
+    <a class="filter-clear" href="/sources">清除筛选</a>
+  </div>
+<% } else { %>
+  <p class="section-note"><%= totalCount %> 条摘录 · <%= groups.length %> 个来源，按来源名称排列。</p>
+<% } %>
+
+<% if (groups.length === 0) { %>
+  <div class="empty-state">
+    <div class="empty-mark" aria-hidden="true">“</div>
+    <% if (hasFilters) { %>
+      <h2>没有找到匹配的摘录</h2>
+      <p>换一个关键词，或者清除筛选后再看看。</p>
+      <a class="btn btn-outline-ink" href="/sources">查看全部来源</a>
+    <% } else { %>
+      <h2>还没有可以聚合的来源</h2>
+      <p>添加摘录后，同一来源的内容会自动归到这里。</p>
+      <a class="btn btn-accent" href="/excerpts/new">添加第一条摘录</a>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="source-groups">
+    <% groups.forEach(function (group, index) { %>
+      <details class="source-group" open>
+        <summary>
+          <div class="source-summary">
+            <span class="source-number" aria-hidden="true"><%= String(index + 1).padStart(2, '0') %></span>
+            <div class="source-summary-copy">
+              <h2><%= group.title %></h2>
+              <p>
+                <% if (group.authors.length > 0) { %>
+                  <%= group.authors.join('、') %> ·
+                <% } %>
+                <%= group.excerpts.length %> 条摘录
+                <span class="meta-dot" aria-hidden="true">·</span>
+                最近 <%= formatDateTime(group.latestAt) %>
+              </p>
+            </div>
+          </div>
+          <span class="details-chevron" aria-hidden="true"></span>
+        </summary>
+
+        <div class="source-group-body">
+          <div class="excerpt-list">
+            <% group.excerpts.forEach(function (excerpt) { %>
+              <%- include('partials/excerpt-card', { excerpt: excerpt }) %>
+            <% }); %>
+          </div>
+        </div>
+      </details>
+    <% }); %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>
